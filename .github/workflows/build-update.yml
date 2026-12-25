@@ -56,7 +56,10 @@ jobs:
       run: chmod +x gradlew
 
     - name: Build Sonara
-      run: ./gradlew assembleProdRelease -PsonaraBuild=${{ github.run_number }}
+      run: |
+        BUILD=$((100 + ${{ github.run_number }}))
+        echo "BUILD=$BUILD" >> "$GITHUB_ENV"
+        ./gradlew assembleProdRelease -PsonaraBuild=$BUILD
 
     - name: Collect the APK
       run: |
@@ -69,3 +72,10 @@ jobs:
       with:
         name: sonara-apks
         path: out/*.apk
+
+    - name: Publish release
+      uses: softprops/action-gh-release@v2
+      with:
+        tag_name: v1.1.${{ env.BUILD }}
+        name: Sonara 1.1.${{ env.BUILD }}
+        files: out/*.apk
